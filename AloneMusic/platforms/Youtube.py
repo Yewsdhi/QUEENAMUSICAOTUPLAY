@@ -9,7 +9,7 @@ import aiohttp
 import yt_dlp
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
-from py_yt import Playlist
+from py_yt import VideosSearch
 
 
 # Primary downloader: Shruti (fast path)
