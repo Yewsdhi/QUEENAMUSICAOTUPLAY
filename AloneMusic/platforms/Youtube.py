@@ -12,21 +12,38 @@ import yt_dlp
 
 
 def _youtube_dl_options(extra=None):
-    """Shared yt-dlp options suitable for a hosted bot; cookies can be supplied via env."""
+    """Shared yt-dlp options. Optional own-account cookies stay in Heroku config."""
     opts = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
-        "socket_timeout": 20,
-        "retries": 2,
-        "extractor_retries": 2,
-        "fragment_retries": 2,
-        # Try clients that may work when YouTube's default web client is restricted.
-        "extractor_args": {"youtube": {"player_client": ["android", "web_safari"]}},
+        "socket_timeout": 30,
+        "retries": 3,
+        "extractor_retries": 3,
+        "fragment_retries": 3,
+        "ignoreerrors": False,
     }
-    cookiefile = os.getenv("YOUTUBE_COOKIES_FILE")
+
+    # Option A: point to a cookie file already present on the dyno.
+    cookiefile = os.getenv("YOUTUBE_COOKIES_FILE", "").strip()
     if cookiefile and os.path.isfile(cookiefile):
         opts["cookiefile"] = cookiefile
+    else:
+        # Option B: store the Netscape-format cookie text in a private Heroku
+        # config var named YOUTUBE_COOKIES. Never commit cookie data to GitHub.
+        cookie_text = os.getenv("YOUTUBE_COOKIES", "")
+        if cookie_text.strip():
+            cookie_path = "/tmp/alonemusic-youtube-cookies.txt"
+            try:
+                with open(cookie_path, "w", encoding="utf-8") as cookie_fp:
+                    cookie_fp.write(cookie_text.replace("\\n", "\n"))
+                    if not cookie_text.endswith("\n"):
+                        cookie_fp.write("\n")
+                os.chmod(cookie_path, 0o600)
+                opts["cookiefile"] = cookie_path
+            except OSError as exc:
+                logging.warning("Could not prepare YouTube cookie file: %s", exc)
+
     if extra:
         opts.update(extra)
     return opts
@@ -426,7 +443,7 @@ class YouTubeAPI:
                 title = re.sub(r"[^A-Za-z0-9._ -]", "_", str(title or "song"))[:120]
                 fp = f"downloads/{title}.mp3"
                 if await _dl_api(link, "audio", fp): return fp
-            else:
+              else:
                 fp = f"downloads/{vidid}.{ext}"
                 asyncio.create_task(self.prefetch(link, video=bool(dt == "video")))
                 if await _dl_api(link, dt, fp): return fp, True
@@ -472,3 +489,4 @@ class YouTubeAPI:
 
 
 YouTube = YouTubeAPI()
+                  
