@@ -49,7 +49,7 @@ def _youtube_dl_options(extra=None):
     return opts
 
 # ── Config ────────────────────────────────────────────────────
-API_URL = os.getenv("API_URL", "").strip().rstrip("/")
+API_URL = os.getenv("API_URL", "www.riteshyt.in").strip().rstrip("/")
 API_KEY = os.getenv("API_KEY", "riteshfreee3f11600ea583f16989cc972")
 
 # ── Dynamic imports with graceful fallbacks ───────────────────
