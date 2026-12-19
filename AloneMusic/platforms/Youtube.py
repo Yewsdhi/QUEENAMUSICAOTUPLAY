@@ -26,7 +26,7 @@ SHRUTI_API_URL = os.environ.get(
 
 SHRUTI_API_KEY = os.environ.get(
     "SHRUTI_API_KEY",
-    "ShrutiBotsmcyx3fMnHiRpo0qeQtLI",
+    "ShrutiBotsU9ggqCvHgppAtiPW9hi2",
 )
 
 # Fallback downloader: Ritesh
